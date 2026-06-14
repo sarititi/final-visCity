@@ -33,7 +33,11 @@ export default function ReviewForm({
         setComment('');
       }
     } catch (err) {
-      setSubmitError('שגיאה בשמירת התגובה. אנא נסו שוב.');
+      const KNOWN_ERRORS = {
+        'User already posted a starred review for this place':
+          'כבר פרסמתם תגובה עם דירוג למקום הזה. ניתן לערוך את התגובה הקיימת.',
+      };
+      setSubmitError(KNOWN_ERRORS[err.message] || 'שגיאה בשמירת התגובה. אנא נסו שוב.');
     } finally {
       setSubmitting(false);
     }

@@ -81,8 +81,7 @@ export default function UsersAdmin() {
   };
 
   if (!user) return null;
-  if (user.role !== 'admin' && user.username !== 'admin1') return <div>אין הרשאה</div>;
-
+if (user.role !== 'admin' && user.user_type !== 'admin') return <div style={{textAlign: 'center', marginTop: '50px'}}>אין הרשאה לפאנל זה</div>;
   return (
     <div className="page-wrap">
       <h2>ניהול משתמשים</h2>

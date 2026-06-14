@@ -15,18 +15,20 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    console.log('trying to login:', email, password);
 
-    const data = await loginUser(email, password);
-    console.log('login response:', data);
+    try {
+      const data = await loginUser(email, password);
 
-    if (data.error) {
-      setError(data.error);
-      return;
+      if (data?.error) {
+        setError(data.error);
+        return;
+      }
+
+      login({ ...data.user, token: data.token });
+      navigate('/places');
+    } catch {
+      setError('שגיאה בהתחברות. אנא נסו שוב.');
     }
-
-    login({ ...data.user, token: data.token });
-    navigate('/places');
   };
 
   return (
@@ -80,6 +82,13 @@ export default function Login() {
           עוד אין חשבון?{' '}
           <Link to="/register">הרשמי כאן</Link>
         </p>
+
+        <div style={{ marginTop: '20px', textAlign: 'center' }}>
+          <Link to="/admin/login" style={{ fontSize: '0.85rem', color: '#888', textDecoration: 'none' }}>
+            כניסת הנהלה
+          </Link>
+        </div>
+
       </div>
     </div>
   );

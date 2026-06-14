@@ -157,6 +157,11 @@ export const UNAUTHORIZED_MEDIA_DELETION = {
     status: 403
 };
 
+export const STALE_SESSION = {
+    message: 'החשבון שלך לא נמצא במערכת. אנא התחברו מחדש.',
+    status: 401
+};
+
 // ===== General Errors =====
 
 export const INTERNAL_SERVER_ERROR = {

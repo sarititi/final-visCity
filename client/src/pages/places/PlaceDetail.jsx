@@ -5,6 +5,7 @@ import { getPlaceById } from '../../API/placeAPI'; // ייבוא הפונקצי�
 import PlaceInfo from '../../components/places/PlaceInfo';
 import PlaceMediaGrid from '../../components/media/PlaceMediaGrid';
 import ReviewModal from '../../components/reviews/ReviewModal';
+import PlaceMap from '../../components/places/PlaceMap';
 import '../../styles/places.css';
 
 export default function PlaceDetail() {
@@ -47,6 +48,11 @@ export default function PlaceDetail() {
         {/* חלק 1: פרטי המקום הבסיסיים */}
         <PlaceInfo place={place} />
 
+        <PlaceMap
+          lat={place.latitude}
+          lng={place.longitude}
+        />
+
         {/* חלק 2: כפתורי פעולה אינטראקטיביים */}
         <div className="place-actions-bar">
           <button className="btn-reviews" onClick={() => setIsReviewOpen(true)}>
@@ -61,7 +67,7 @@ export default function PlaceDetail() {
         <PlaceMediaGrid placeId={id} initialMedia={place.media || []} />
       </div>
 
-       {/* מודל הביקורות */}
+      {/* מודל הביקורות */}
       {isReviewOpen && (
         <ReviewModal
           placeId={id}

@@ -23,18 +23,19 @@ export default function Register() {
       return;
     }
 
-    console.log('trying to register:', userName, email);
+    try {
+      const data = await registerUser({ userName, email, password });
 
-    const data = await registerUser({ userName, email, password });
-    console.log('register response:', data);
+      if (data?.error) {
+        setError(data.error);
+        return;
+      }
 
-    if (data.error) {
-      setError(data.error);
-      return;
+      login({ ...data.user, token: data.token });
+      navigate('/places');
+    } catch {
+      setError('שגיאה בהרשמה. אנא נסו שוב.');
     }
-
-    login({ ...data.user, token: data.token });
-    navigate('/places');
   };
 
   return (

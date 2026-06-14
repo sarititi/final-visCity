@@ -7,11 +7,3 @@ router.post('/login', postLogin);
 router.post('/register', postRegister);
 
 export default router;
-
-
-
-
-
-
-
-

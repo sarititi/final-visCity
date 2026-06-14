@@ -33,7 +33,10 @@ export function useReviews(placeId, user) {
   const addReview = async (rating, comment) => {
     const payloadRating = rating ? rating : null;
     const newReview = await createReview(placeId, { rating: payloadRating, comment }, user.token);
-    setReviews((prev) => [{ ...newReview, user_vote: null }, ...prev]);
+    setReviews((prev) => [
+      { ...newReview, username: newReview.username ?? user.username, user_vote: null },
+      ...prev,
+    ]);
   };
 
   const editReview = async (reviewId, rating, comment) => {

@@ -9,14 +9,14 @@ export const validateCategories = (categories) => {
     return categories.every(c => typeof c === 'string' && c.trim().length > 0);
 };
 
-export const addPlace = async (userId, name, description, categories, latitude, longitude, openingHours) => {
+export const addPlace = async (userId, name, description, categories, latitude, longitude, googlePlaceId, openingHours) => {
     if (!name || !validateCategories(categories)) {
         const error = new Error(NAME_CATEGORY_REQUIRED.message);
         error.status = NAME_CATEGORY_REQUIRED.status;
         throw error;
     }
 
-    const created = await createPlace(userId, name, description, categories, latitude, longitude, openingHours);
+    const created = await createPlace(userId, name, description, categories, latitude, longitude, googlePlaceId, openingHours);
     if (!created) {
         const error = new Error(INTERNAL_SERVER_ERROR.message);
         error.status = INTERNAL_SERVER_ERROR.status;
@@ -36,7 +36,7 @@ export const getPlace = async (placeId) => {
     return place;
 };
 
-export const editPlace = async (placeId, name, description, categories, latitude, longitude, openingHours) => {
+export const editPlace = async (placeId, name, description, categories, latitude, longitude, googlePlaceId, openingHours) => {
     // validate input (defensive)
     if (!name || !validateCategories(categories)) {
         const error = new Error(NAME_CATEGORY_REQUIRED.message);
@@ -44,7 +44,7 @@ export const editPlace = async (placeId, name, description, categories, latitude
         throw error;
     }
 
-    const updated = await updatePlace(placeId, name, description, categories, latitude, longitude, openingHours);
+    const updated = await updatePlace(placeId, name, description, categories, latitude, longitude, googlePlaceId, openingHours);
     if (!updated) {
         const error = new Error(PLACE_UPDATE_FAILED.message);
         error.status = PLACE_UPDATE_FAILED.status;

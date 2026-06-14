@@ -62,7 +62,7 @@ export default function FavoritePlaceCard({ item, folders, onMove }) {
         <select
           className="fav-folder-select"
           value={item.folderId || ''}
-          onChange={(e) => onMove(item.placeId, e.target.value || null)}
+          onChange={(e) => onMove(item.placeId, e.target.value ? Number(e.target.value) : null)}
           aria-label={`העברת "${item.name}" לתיקייה`}
         >
           <option value="">ללא תיקייה</option>

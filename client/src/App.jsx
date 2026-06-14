@@ -20,6 +20,9 @@ import Profile from './pages/profile/Profile';
 import ProfileEdit from './pages/profile/ProfileEdit';
 import UsersAdmin from './pages/admin/UsersAdmin';
 
+import AdminLogin from './pages/auth/AdminLogin';
+import AdminProtectedRoute from './components/common/AdminProtectedRoute';
+
 import Favorites from './pages/Favorites';
 import ErrorPage from './pages/ErrorPage';
 
@@ -30,8 +33,10 @@ function App() {
       <Routes>
         {/* Auth routes (no navbar) */}
         <Route element={<PublicRoute />}>
-          <Route path="/login"    element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/login"       element={<Login />} />
+          <Route path="/register"    element={<Register />} />
+          {/* הוספנו את דף ההתחברות הייעודי למנהל */}
+          <Route path="/admin/login" element={<AdminLogin />} />
         </Route>
 
         {/* עמוד עריכת מקום – ללא navbar, נפתח בטאב חדש */}
@@ -54,7 +59,9 @@ function App() {
             {/* תאימות לאחור לקישור הישן */}
             <Route path="/itinerary"    element={<Navigate to="/favorites" replace />} />
           </Route>
-          <Route element={<ProtectedRoute />}>
+          
+          {/* עוטף ההגנה המיוחד למנהלים שמגן על פאנל הניהול */}
+          <Route element={<AdminProtectedRoute />}>
             <Route path="/admin/users" element={<UsersAdmin />} />
           </Route>
         </Route>

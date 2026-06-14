@@ -196,10 +196,14 @@ export function FavoritesProvider({ children }) {
     const existing = favorites.find((item) => item.placeId === String(placeId));
     if (!existing) return;
 
+    const normalizedFolderId = (folderId === null || folderId === undefined || folderId === '')
+      ? null
+      : Number(folderId);
+
     try {
-      await setFavoriteFolder(existing.favoriteId, folderId, token);
+      await setFavoriteFolder(existing.favoriteId, normalizedFolderId, token);
       setFavorites((prev) => prev.map((item) => (
-        item.placeId === String(placeId) ? { ...item, folderId: folderId || null } : item
+        item.placeId === String(placeId) ? { ...item, folderId: normalizedFolderId } : item
       )));
     } catch (err) {
       console.error('שגיאה בשיבוץ לתיקייה:', err);

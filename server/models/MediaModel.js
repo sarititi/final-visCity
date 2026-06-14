@@ -27,6 +27,7 @@ export const getMediaByPlaceId = async (placeId) => {
         `SELECT
             m.media_id,
             m.place_id,
+            m.user_id,
             m.media_type,
             m.media_url,
             m.uploaded_at,

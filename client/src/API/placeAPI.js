@@ -1,8 +1,5 @@
 import { getData, create, update, deleteItem } from './generalAPI';
 
-/**
- * שליפת רשימת מקומות עם סינון
- */
 export const getPlaces = async ({ page = 1, limit = 20, search = '', category = '', open_on = '' } = {}) => {
   const query = new URLSearchParams();
   if (page)     query.set('page',    page);
@@ -13,45 +10,38 @@ export const getPlaces = async ({ page = 1, limit = 20, search = '', category = 
 
   const data = await getData(`/places?${query.toString()}`);
 
-  // המרה אוטומטית של created_by_id ל-created_by לכל המקומות ברשימה
   if (data && data.places) {
     data.places = data.places.map(place => ({
       ...place,
-      created_by: place.created_by_id || place.created_by
+      created_by: place.created_by_id || place.created_by,
+      // המרת latitude/longitude ל-Number עבור מפת Google
+      latitude: place.latitude != null ? Number(place.latitude) : null,
+      longitude: place.longitude != null ? Number(place.longitude) : null,
     }));
   }
 
   return data;
 };
 
-/**
- * שליפת place בודד לפי ID
- */
 export const getPlaceById = async (id) => {
   const data = await getData(`/places/${encodeURIComponent(id)}`);
 
   // המרה אוטומטית של created_by_id ל-created_by למקום בודד
   if (data) {
     data.created_by = data.created_by_id || data.created_by;
+    // המרת latitude/longitude ל-Number עבור מפת Google
+    data.latitude = data.latitude != null ? Number(data.latitude) : null;
+    data.longitude = data.longitude != null ? Number(data.longitude) : null;
   }
 
   return data;
 };
 
-/**
- * הוספת place חדש (מחייב token)
- */
 export const createPlace = (placeData, token) =>
   create('/places', placeData, token);
 
-/**
- * עדכון place (מחייב token)
- */
 export const updatePlace = (id, placeData, token) =>
   update(`/places/${encodeURIComponent(id)}`, placeData, token);
 
-/**
- * מחיקת place (מחייב token)
- */
 export const deletePlace = (id, token) =>
   deleteItem(`/places/${encodeURIComponent(id)}`, token);

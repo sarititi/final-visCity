@@ -22,37 +22,39 @@ export default function PlaceInfo({ place }) {
         </div>
       )}
 
-      <div className="place-detail-header">
-        <h1 className="place-detail-title">{name}</h1>
-        <FavoriteButton place={place} size="lg" />
+      <div className="place-info-section-body">
+        <div className="place-detail-header">
+          <h1 className="place-detail-title">{name}</h1>
+          <FavoriteButton place={place} size="lg" />
+        </div>
+
+        <StarRating rating={avg_rating} count={review_count} size="lg" />
+
+        {created_by_username && (
+          <p className="place-author">📝 פורסם על ידי: {created_by_username}</p>
+        )}
+
+        {categories.length > 0 && (
+          <div className="place-categories-list">
+            {categories.map((cat) => (
+              <span key={cat} className="category-pill">{cat}</span>
+            ))}
+          </div>
+        )}
+
+        {address && (
+          <div className="place-location">
+            📍 <strong>כתובת:</strong> {address}
+          </div>
+        )}
+
+        {description && (
+          <div className="place-description-content">
+            <h3>אודות המקום</h3>
+            <p>{description}</p>
+          </div>
+        )}
       </div>
-
-      <StarRating rating={avg_rating} count={review_count} size="lg" />
-
-      {created_by_username && (
-        <p className="place-author">📝 פורסם על ידי: {created_by_username}</p>
-      )}
-
-      {categories.length > 0 && (
-        <div className="place-categories-list">
-          {categories.map((cat) => (
-            <span key={cat} className="category-pill">{cat}</span>
-          ))}
-        </div>
-      )}
-
-      {address && (
-        <div className="place-location">
-          📍 <strong>כתובת:</strong> {address}
-        </div>
-      )}
-
-      {description && (
-        <div className="place-description-content">
-          <h3>אודות המקום</h3>
-          <p>{description}</p>
-        </div>
-      )}
     </section>
   );
 }

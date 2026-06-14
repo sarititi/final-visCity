@@ -4,7 +4,6 @@ import { UserContext } from '../../context/userContext.jsx';
 
 function ProtectedRoute() {
   const { user, isLoading } = useContext(UserContext);
-  console.log('ProtectedRoute - user:', user, 'isLoading:', isLoading);
 
   if (isLoading) return null;
   return user ? <Outlet /> : <Navigate to="/login" replace />;

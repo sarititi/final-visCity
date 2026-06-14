@@ -1,31 +1,44 @@
 import pool from '../config/db.js';
 
 // יצירת place רגיל
-export const createPlace = async (userId, name, description, categories, latitude, longitude, openingHours) => {
+export const createPlace = async (
+    userId,
+    name,
+    description,
+    categories,
+    latitude,
+    longitude,
+    googlePlaceId,
+    openingHours
+) => {
     const [result] = await pool.query(
-        `INSERT INTO places (created_by, name, description, categories, latitude, longitude, opening_hours, is_approved)
-         VALUES (?, ?, ?, ?, ?, ?, ?, FALSE)`,
+        `INSERT INTO places 
+        (created_by, name, description, categories, latitude, longitude, google_place_id, opening_hours, is_approved)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, FALSE)`,
         [
             userId,
             name,
             description,
-            JSON.stringify(categories),          // categories — מערך → JSON string
+            JSON.stringify(categories),
             latitude,
             longitude,
+            googlePlaceId || null,
             openingHours ? JSON.stringify(openingHours) : null
         ]
     );
+
     return {
-        place_id:     result.insertId,
-        created_by:   userId,
+        place_id: result.insertId,
+        created_by: userId,
         name,
         description,
         categories,
         latitude,
         longitude,
+        google_place_id: googlePlaceId || null,
         opening_hours: openingHours || null,
-        is_approved:   false,
-        created_at:    new Date()
+        is_approved: false,
+        created_at: new Date()
     };
 };
 
@@ -40,6 +53,7 @@ export const getPlaceById = async (placeId) => {
             p.categories,
             p.latitude,
             p.longitude,
+            p.google_place_id,
             p.opening_hours,
             p.is_approved,
             p.created_at,
@@ -55,24 +69,42 @@ export const getPlaceById = async (placeId) => {
          WHERE p.place_id = ?`,
         [placeId]
     );
+
     if (!rows[0]) return null;
 
     const place = rows[0];
-    // MySQL מחזיר JSON columns כ-string — נמיר למערך
+
     if (typeof place.categories === 'string') {
         place.categories = JSON.parse(place.categories);
     }
+
     if (typeof place.opening_hours === 'string') {
         place.opening_hours = JSON.parse(place.opening_hours);
     }
+
     return place;
 };
 
 // עדכון place
-export const updatePlace = async (placeId, name, description, categories, latitude, longitude, openingHours) => {
+export const updatePlace = async (
+    placeId,
+    name,
+    description,
+    categories,
+    latitude,
+    longitude,
+    googlePlaceId,
+    openingHours
+) => {
     const [result] = await pool.query(
         `UPDATE places
-         SET name = ?, description = ?, categories = ?, latitude = ?, longitude = ?, opening_hours = ?
+         SET name = ?,
+             description = ?,
+             categories = ?,
+             latitude = ?,
+             longitude = ?,
+             google_place_id = ?,
+             opening_hours = ?
          WHERE place_id = ?`,
         [
             name,
@@ -80,10 +112,12 @@ export const updatePlace = async (placeId, name, description, categories, latitu
             JSON.stringify(categories),
             latitude,
             longitude,
+            googlePlaceId || null,
             openingHours ? JSON.stringify(openingHours) : null,
             placeId
         ]
     );
+
     return result.affectedRows > 0;
 };
 
@@ -113,6 +147,7 @@ export const fetchPlaces = async (conditions = [], params = [], limit, offset) =
             p.categories,
             p.latitude,
             p.longitude,
+            p.google_place_id,
             p.opening_hours,
             p.is_approved,
             p.created_at,
@@ -131,11 +166,15 @@ export const fetchPlaces = async (conditions = [], params = [], limit, offset) =
         [...params, limit, offset]
     );
 
-    // המר categories ו-opening_hours מ-string ל-object/array לכל שורה
     const parsed = places.map(place => ({
         ...place,
-        categories:    typeof place.categories    === 'string' ? JSON.parse(place.categories)    : (place.categories    ?? []),
-        opening_hours: typeof place.opening_hours === 'string' ? JSON.parse(place.opening_hours) : (place.opening_hours ?? null),
+        categories: typeof place.categories === 'string'
+            ? JSON.parse(place.categories)
+            : (place.categories ?? []),
+
+        opening_hours: typeof place.opening_hours === 'string'
+            ? JSON.parse(place.opening_hours)
+            : (place.opening_hours ?? null),
     }));
 
     return { places: parsed, total };

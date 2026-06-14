@@ -8,6 +8,5 @@ const router = express.Router({ mergeParams: true });
 router.post('/', authenticateToken, upload.single('file'), handleUploadError, postMedia);
 router.get('/', fetchMedia);
 router.delete('/:mediaId', authenticateToken, deleteMediaItem);
-// TODO: router.put('/:mediaId', authenticateToken, updateMediaItem); for future caption/edit
 
 export default router;

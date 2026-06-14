@@ -1,68 +1,100 @@
-import { useState } from 'react';
+import { useState, useEffect, useContext } from 'react';
+import { UserContext } from '../../context/userContext';
+import { getMedia, uploadMedia } from '../../API/mediaAPI';
 
-export default function PlaceMediaGrid({ placeId, initialMedia }) {
+export default function PlaceMediaGrid({ placeId, initialMedia = [] }) {
+  const { user } = useContext(UserContext);
   const [mediaList, setMediaList] = useState(initialMedia);
+  const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState('');
+
+  // טעינת המדיה הקיימת של המקום מהשרת
+  useEffect(() => {
+    let active = true;
+
+    const fetchMedia = async () => {
+      setLoading(true);
+      try {
+        const data = await getMedia(placeId);
+        if (active) setMediaList(Array.isArray(data) ? data : []);
+      } catch {
+        if (active) setError('שגיאה בטעינת המדיה. אנא נסו שוב.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    if (placeId) fetchMedia();
+    return () => { active = false; };
+  }, [placeId]);
 
   const handleFileUpload = async (e) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    const formData = new FormData();
-    formData.append('place_id', placeId);
-    for (let i = 0; i < files.length; i++) {
-      formData.append('mediaFiles', files[i]);
+    if (!user) {
+      setError('יש להתחבר כדי להעלות מדיה');
+      e.target.value = '';
+      return;
     }
 
-    try {
-      setUploading(true);
-      // שמירה על התאמה מדויקת לשרת הקיים שלכן
-      const response = await fetch('/api/media/upload', {
-        method: 'POST',
-        body: formData,
-      });
+    setUploading(true);
+    setError('');
 
-      if (!response.ok) throw new Error('העלאת הקבצים נכשלה');
-      const uploadedData = await response.json();
-      
-      // עדכון הלוקאל סטייט עם המדיה החדשה שהשרת החזיר
-      setMediaList(prev => [...prev, ...uploadedData.newMedia]);
+    try {
+      // השרת מקבל קובץ אחד בכל בקשה (upload.single), כך שמעלים כל קובץ בנפרד
+      const uploaded = [];
+      for (let i = 0; i < files.length; i++) {
+        const media = await uploadMedia(placeId, files[i], user.token);
+        uploaded.push(media);
+      }
+      setMediaList((prev) => [...uploaded, ...prev]);
     } catch (err) {
-      alert(err.message);
+      setError(err.message || 'העלאת הקבצים נכשלה');
     } finally {
       setUploading(false);
+      e.target.value = '';
     }
   };
 
   return (
     <section className="place-media-section">
       <h3>גלריית תמונות מהמקום</h3>
-      
-      <div className="media-upload-zone">
-        <label htmlFor="media-file-input" className="btn-secondary">
-          {uploading ? 'מעלה קבצים...' : 'הוסף תמונות/סרטונים'}
-        </label>
-        <input
-          id="media-file-input"
-          type="file"
-          multiple
-          accept="image/*,video/*"
-          onChange={handleFileUpload}
-          disabled={uploading}
-          style={{ display: 'none' }}
-        />
-      </div>
 
-      {mediaList.length === 0 ? (
+      {user ? (
+        <div className="media-upload-zone">
+          <label htmlFor="media-file-input" className="btn-secondary">
+            {uploading ? 'מעלה קבצים...' : 'הוסף תמונות'}
+          </label>
+          <input
+            id="media-file-input"
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/gif,image/webp"
+            onChange={handleFileUpload}
+            disabled={uploading}
+            style={{ display: 'none' }}
+          />
+        </div>
+      ) : (
+        <p className="no-media-text">יש להתחבר כדי להעלות תמונות למקום זה.</p>
+      )}
+
+      {error && <p className="modal-error-message">{error}</p>}
+
+      {loading ? (
+        <p className="no-media-text">טוען מדיה...</p>
+      ) : mediaList.length === 0 ? (
         <p className="no-media-text">אין עדיין תמונות עבור מקום זה. היו הראשונים לשתף!</p>
       ) : (
         <div className="media-gallery-grid">
           {mediaList.map((item) => (
             <div key={item.media_id} className="media-grid-item">
-              {item.file_type?.startsWith('video') ? (
-                <video src={item.file_url} controls preload="metadata" />
+              {item.media_type === 'audio' ? (
+                <audio src={item.media_url} controls />
               ) : (
-                <img src={item.file_url} alt="מדיה מהאתר" loading="lazy" />
+                <img src={item.media_url} alt="מדיה מהאתר" loading="lazy" />
               )}
             </div>
           ))}

@@ -1,11 +1,3 @@
-/**
- * StarRating – תצוגת כוכבים לדירוג ממוצע.
- *
- * Props:
- *   rating – ממוצע דירוגים (0-5)
- *   count  – מספר חוות הדעת
- *   size   – 'sm' | 'md' | 'lg'
- */
 export default function StarRating({ rating, count = 0, size = 'md' }) {
   const safeRating = Number(rating) || 0;
   const safeCount  = Number(count) || 0;

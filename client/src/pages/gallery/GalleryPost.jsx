@@ -50,7 +50,7 @@ export default function GalleryPost() {
     }
   };
 
-  const isOwner = user && item && (user.user_id === item.user_id || user.id === item.user_id);
+  const isOwner = Boolean(user && item && item.user_id != null && user.id === item.user_id);
 
   if (loading) {
     return (

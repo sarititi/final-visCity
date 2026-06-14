@@ -23,8 +23,6 @@ export function UserProvider({ children }) {
     localStorage.setItem('user', JSON.stringify(userData));
   };
 
-  // Call this before navigating away on logout so ProtectedRoute
-  // knows it was an intentional logout and won't show the alert.
   const logout = () => {
     sessionStorage.setItem('loggingOut', 'true');
     setUser(null);
