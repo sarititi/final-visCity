@@ -45,3 +45,4 @@ export const renameFolder = (folderId, name, token) =>
  */
 export const deleteFolder = (folderId, token) =>
   deleteItem(`/itinerary/folders/${folderId}`, token);
+////חיחי
